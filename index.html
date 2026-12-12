@@ -273,7 +273,7 @@
         <!-- Panel 1: Outbound Payload -->
         <div class="panel">
             <div class="panel-header">
-                <span>OUTBOUND: 54-FIELD STATE PAYLOAD</span>
+                    <span>OUTBOUND: STATE PAYLOAD + RUDI RULES + PROVENANCE</span>
                 <span style="color: var(--accent-blue);">application/json</span>
             </div>
             <div class="panel-content" id="payload-view">
@@ -325,6 +325,45 @@
             "schema": "rudi_tokenizer_log/v1",
             "generated_at_utc": "2026-12-12T14:30:00Z",
             "generated_by": "rudi_vise(self_aware_ad_writer)",
+            "rules": [
+                {
+                    "rule_id": "RUDI-RULE-001",
+                    "name": "Repository is the owner of record",
+                    "rule": "Repository state persists independently of the replaceable LLM interface."
+                },
+                {
+                    "rule_id": "RUDI-RULE-002",
+                    "name": "Read operations do not mutate",
+                    "rule": "Enumeration, lookup, and comparison are read-only."
+                },
+                {
+                    "rule_id": "RUDI-RULE-003",
+                    "name": "Preserve provenance and uncertainty",
+                    "rule": "Record source, basis, observed status, and unresolved conflicts; do not silently reconcile them."
+                },
+                {
+                    "rule_id": "RUDI-RULE-004",
+                    "name": "Never infer unresolved mappings",
+                    "rule": "The 14B acquisition label remains unresolved and must not map to D014."
+                },
+                {
+                    "rule_id": "RUDI-RULE-005",
+                    "name": "Separate record writes from physical placement",
+                    "rule": "A record label is not evidence that an object was physically placed or inspected."
+                },
+                {
+                    "rule_id": "RUDI-RULE-006",
+                    "name": "Acceptance tests report status only",
+                    "rule": "A test is not passed until it is executed and verified."
+                }
+            ],
+            "provenance": {
+                "catalog_origin": "operator_supplied_room_description_and_records",
+                "record_owner": "repository",
+                "interface_role": "replaceable_reader_and_operator-authorized_record_writer",
+                "physical_action_policy": "Never claim an unobserved physical action.",
+                "conflict_policy": "Preserve conflicting values and attach review-required data quality flags."
+            },
             "artifact": {
                 "artifact_name": "fruitless_denial_bit.json",
                 "artifact_sha256": "f1e2d3c4b5a69788e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4",

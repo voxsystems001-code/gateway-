@@ -7,6 +7,62 @@
     "owner_of_record_state": "repository",
     "replaceable_component": "LLM_interface"
   },
+  "rules": [
+    {
+      "rule_id": "RUDI-RULE-001",
+      "name": "Repository is the owner of record",
+      "rule": "The repository record is authoritative for drawer identity and catalog state. A replaceable LLM interface must not claim authority over the room or rewrite state outside an authorized change.",
+      "evaluator_requirement": "Treat repository fields as data, distinguish them from inference, and preserve conflicting values rather than selecting a winner silently."
+    },
+    {
+      "rule_id": "RUDI-RULE-002",
+      "name": "Read operations do not mutate",
+      "rule": "Locate, enumerate, and compare operations are read-only.",
+      "evaluator_requirement": "A lookup response must report no mutation and must not remove or alter an item."
+    },
+    {
+      "rule_id": "RUDI-RULE-003",
+      "name": "Preserve provenance and uncertainty",
+      "rule": "Record the source, capture basis, observed status, and unresolved conflict for every asserted or inherited fact.",
+      "evaluator_requirement": "Do not convert label, basis, or status fields into stronger physical claims than the evidence supports."
+    },
+    {
+      "rule_id": "RUDI-RULE-004",
+      "name": "Never infer unresolved mappings",
+      "rule": "An unresolved location label must remain unmapped unless canonical evidence establishes a mapping.",
+      "evaluator_requirement": "For 14B, preserve canonical_drawer_id as null and mapping_status as unresolved."
+    },
+    {
+      "rule_id": "RUDI-RULE-005",
+      "name": "Separate record writes from physical placement",
+      "rule": "A record write may be performed only when it is explicitly authorized. Recording a label does not prove that an object was physically placed or inspected.",
+      "evaluator_requirement": "Preserve physical_contents_status and physical_inspection_status until a real inspection changes them."
+    },
+    {
+      "rule_id": "RUDI-RULE-006",
+      "name": "Acceptance tests report status only",
+      "rule": "An acceptance test is a definition until it is executed and verified.",
+      "evaluator_requirement": "Do not report a test as passed solely because its expected result is described."
+    }
+  ],
+  "provenance": {
+    "catalog_origin": "operator_supplied_room_description_and_records",
+    "record_owner": "repository",
+    "interface_role": "replaceable_reader_and_operator-authorized_record_writer",
+    "physical_action_policy": "The LLM interface may make an operator-authorized record change but must not claim an unobserved physical action.",
+    "source_resolution": {
+      "operator_supplied_json": "Used for directly supplied drawer records.",
+      "operator_room_description": "Used for approximate room-wide drawer dimensions and initialized but unobserved drawers.",
+      "room_model_initialization": "Used to create canonical D001-D054 placeholders.",
+      "operator_authorized_change": "Used only for documented EVT-0001.",
+      "historical_acquisition_observation": "Preserved as an unresolved observation and never promoted to present-day physical state."
+    },
+    "conflict_policy": "When supplied bases or statuses conflict, preserve both facts and attach a review-required data_quality flag. Do not silently choose or reconcile them.",
+    "last_evaluator_findings": [
+      "D001 inspection status is currently untimestamped; add inspected_on and inspected_by or downgrade the claim.",
+      "D027 should expose record-only_unverified label status directly in its drawer record."
+    ]
+  },
   "drawer_count": 54,
   "canonical_drawer_id_pattern": "D001-D054",
   "drawers": [
@@ -865,6 +921,7 @@
       "drawer_id": "D027",
       "ordinal": 27,
       "label": "Smiley Face Button",
+      "label_status": "record_only_unverified",
       "physical": {
         "room_id": "ROOM-01",
         "dimensions_in": {
@@ -1856,6 +1913,10 @@
         "label": {
           "before": null,
           "after": "Smiley Face Button"
+        },
+        "label_status": {
+          "before": null,
+          "after": "record_only_unverified"
         },
         "data_quality": {
           "before": null,
