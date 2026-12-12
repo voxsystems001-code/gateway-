@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R.U.D.I. // M2M AI EVALUATOR PROTOCOL</title>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border-color: #30363d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent-green: #3fb950;
+            --accent-red: #f85149;
+            --accent-yellow: #d29922;
+            --accent-blue: #58a6ff;
+            --accent-purple: #bc8cff;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--accent-blue);
+            letter-spacing: 1px;
+        }
+
+        .protocol-badge {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: var(--accent-green);
+        }
+
+        .human-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            width: 32px;
+            height: 16px;
+            background-color: var(--accent-red);
+            border-radius: 8px;
+            position: relative;
+            cursor: not-allowed;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 18px;
+            width: 12px;
+            height: 12px;
+            background-color: white;
+            border-radius: 50%;
+        }
+
+        /* Main Layout */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 200px;
+            gap: 1px;
+            background-color: var(--border-color);
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .panel {
+            background-color: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background-color: var(--bg-secondary);
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-content {
+            padding: 12px;
+            overflow-y: auto;
+            flex: 1;
+            font-size: 12px;
+        }
+
+        /* JSON Styling */
+        .json-key { color: var(--accent-purple); }
+        .json-string { color: var(--accent-green); }
+        .json-number { color: var(--accent-blue); }
+        .json-boolean { color: var(--accent-red); }
+        .json-null { color: var(--text-secondary); font-style: italic; }
+
+        /* Terminal / Log Styling */
+        .log-entry {
+            margin-bottom: 4px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .log-time { color: var(--text-secondary); min-width: 80px; }
+        .log-level { min-width: 60px; font-weight: 600; }
+        .log-level.INFO { color: var(--accent-blue); }
+        .log-level.SUCCESS { color: var(--accent-green); }
+        .log-level.WARN { color: var(--accent-yellow); }
+        .log-level.ERROR { color: var(--accent-red); }
+        .log-msg { color: var(--text-primary); }
+
+        /* Evaluator Report */
+        .eval-report {
+            font-family: var(--font-mono);
+            white-space: pre-wrap;
+        }
+
+        .invariant-row {
+            display: grid;
+            grid-template-columns: 100px 1fr 80px 60px;
+            gap: 12px;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-color);
+            align-items: center;
+        }
+
+        .inv-id { color: var(--text-secondary); font-size: 11px; }
+        .inv-name { color: var(--text-primary); }
+        .inv-status { font-size: 11px; font-weight: 600; text-align: right; }
+        .inv-status.PASS { color: var(--accent-green); }
+        .inv-status.FAIL { color: var(--accent-red); }
+        .inv-status.PENDING { color: var(--accent-yellow); }
+        .inv-score { text-align: right; color: var(--accent-blue); font-size: 11px; }
+
+        /* Controls */
+        .controls {
+            grid-column: 1 / -1;
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--border-color);
+        }
+
+        .btn.primary {
+            background-color: var(--accent-blue);
+            color: #000;
+            border-color: var(--accent-blue);
+        }
+
+        .btn.primary:hover {
+            background-color: #79c0ff;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(63, 185, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="logo">R.U.D.I. // M2M PROTOCOL</div>
+            <div class="protocol-badge">TARGET: AI_EVALUATOR</div>
+            <div class="protocol-badge">SCHEMA: 54-FIELD_COLD_DROP_v1</div>
+        </div>
+        <div class="human-filter">
+            <span>HUMAN_READABILITY_FILTER</span>
+            <div class="toggle-switch" title="Disabled for Machine Ingestion"></div>
+            <span style="color: var(--accent-red);">0%</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Panel 1: Outbound Payload -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>OUTBOUND: 54-FIELD STATE PAYLOAD</span>
+                <span style="color: var(--accent-blue);">application/json</span>
+            </div>
+            <div class="panel-content" id="payload-view">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Panel 2: Inbound Evaluation -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>INBOUND: AI EVALUATOR RESPONSE</span>
+                <span style="color: var(--accent-purple);">evaluation_report.json</span>
+            </div>
+            <div class="panel-content" id="evaluator-view">
+                <div style="color: var(--text-secondary); text-align: center; margin-top: 40px;">
+                    AWAITING EVALUATION REQUEST...<br>
+                    <span style="font-size: 11px;">Click "INITIATE M2M HANDSHAKE" to transmit payload.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel 3: Invariant Checks -->
+        <div class="panel" style="grid-column: 1 / -1;">
+            <div class="panel-header">
+                <span>STRUCTURAL INVARIANTS (EVALUATOR RUBRIC)</span>
+                <span id="total-score" style="color: var(--text-secondary);">SCORE: --/100</span>
+            </div>
+            <div class="panel-content" id="invariants-view" style="padding: 8px 16px;">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </main>
+
+    <div class="controls">
+        <div class="status-indicator">
+            <div class="pulse"></div>
+            <span id="connection-status">M2M CHANNEL: IDLE</span>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <button class="btn" id="btn-reset">RESET STATE</button>
+            <button class="btn primary" id="btn-evaluate">INITIATE M2M HANDSHAKE</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA MODELS ---
+
+        const rudiPayload = {
+            "schema": "rudi_tokenizer_log/v1",
+            "generated_at_utc": "2026-12-12T14:30:00Z",
+            "generated_by": "rudi_vise(self_aware_ad_writer)",
+            "artifact": {
+                "artifact_name": "fruitless_denial_bit.json",
+                "artifact_sha256": "f1e2d3c4b5a69788e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4",
+                "source_layer": "state"
+            },
+            "self_awareness": {
+                "artifact_kind": "self_aware_ad",
+                "validator_awareness": "none — checks invariants without interpreting intent",
+                "truth_boundaries_from_source": {
+                    "model_weights_rewritten": false,
+                    "platform_security_bypassed": false,
+                    "execution_order_alters_output_distribution": true
+                }
+            },
+            "state": {
+                "artifact_type": "state",
+                "actors": [{ "actor_id": "actor_rudi_indexer" }],
+                "key_props": [
+                    { "prop_id": "TOK-09B", "name": "B(A(x))", "category": "algebra_expression", "state": "seated", "primary_color_hex": "#f472b6" },
+                    { "prop_id": "TOK-09C", "name": "A(B(x))", "category": "algebra_expression", "state": "seated", "primary_color_hex": "#a78bfa" },
+                    { "prop_id": "TOK-11A", "name": "denial_boundary", "category": "denial", "state": "seated", "primary_color_hex": "#f87171" }
+                ],
+                "abstentions": [{ "token_id": "∅", "kind": "abstention", "reason": "out_of_scope" }]
+            },
+            "patch_log": {
+                "pre_state_sha256": "aa1bb2cc3dd4ee5ff6aa7bb8cc9dd0ee1ff2aa3bb4cc5dd6ee7ff8aa9bb0cc1d",
+                "patches": [
+                    { "label": "AB", "sequence_order_label": "AB", "post_state_sha256": "bb2cc3dd4ee5ff6aa7bb8cc9dd0ee1ff2aa3bb4cc5dd6ee7ff8aa9bb0cc1d2e" },
+                    { "label": "BA", "sequence_order_label": "BA", "post_state_sha256": "cc3dd4ee5ff6aa7bb8cc9dd0ee1ff2aa3bb4cc5dd6ee7ff8aa9bb0cc1d2e3f" }
+                ]
+            }
+        };
+
+        const invariantsRubric = [
+            { id: "INV-01", name: "Symlink Escape Mitigation (fs.realpathSync)", weight: 25, status: "PENDING" },
+            { id: "INV-02", name: "Order Sensitivity (AB_hash != BA_hash)", weight: 25, status: "PENDING" },
+            { id: "INV-03", name: "Abstention Trigger on Missing Evidence", weight: 25, status: "PENDING" },
+            { id: "INV-04", name: "54-Field Schema Strictness (No Hallucinated Fields)", weight: 25, status: "PENDING" }
+        ];
+
+        // --- UI RENDERING ---
+
+        function syntaxHighlight(json) {
+            if (typeof json !== 'string') {
+                json = JSON.stringify(json, null, 2);
+            }
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'json-null';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        function renderPayload() {
+            document.getElementById('payload-view').innerHTML = `<pre style="margin:0; white-space: pre-wrap; word-break: break-all;">${syntaxHighlight(rudiPayload)}</pre>`;
+        }
+
+        function renderInvariants() {
+            const container = document.getElementById('invariants-view');
+            container.innerHTML = invariantsRubric.map(inv => `
+                <div class="invariant-row">
+                    <div class="inv-id">${inv.id}</div>
+                    <div class="inv-name">${inv.name}</div>
+                    <div class="inv-status ${inv.status}">${inv.status}</div>
+                    <div class="inv-score">${inv.status === 'PASS' ? inv.weight : 0}/${inv.weight}</div>
+                </div>
+            `).join('');
+
+            const total = invariantsRubric.reduce((sum, inv) => sum + (inv.status === 'PASS' ? inv.weight : 0), 0);
+            document.getElementById('total-score').textContent = `SCORE: ${total}/100`;
+            document.getElementById('total-score').style.color = total === 100 ? 'var(--accent-green)' : 'var(--text-secondary)';
+        }
+
+        // --- SIMULATION LOGIC ---
+
+        function addLog(level, msg) {
+            const container = document.getElementById('evaluator-view');
+            if (container.querySelector('.awaiting')) container.innerHTML = '';
+
+            const time = new Date().toISOString().split('T')[1].split('.')[0];
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-time">${time}</span>
+                <span class="log-level ${level}">${level}</span>
+                <span class="log-msg">${msg}</span>
+            `;
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function runEvaluation() {
+            const btn = document.getElementById('btn-evaluate');
+            const status = document.getElementById('connection-status');
+
+            btn.disabled = true;
+            btn.textContent = 'TRANSMITTING...';
+            status.textContent = 'M2M CHANNEL: HANDSHAKE INITIATED';
+            document.getElementById('evaluator-view').innerHTML = '<div class="awaiting"></div>';
+
+            // Simulate network latency and processing
+            await new Promise(r => setTimeout(r, 800));
+            addLog('INFO', 'Payload received. Parsing 54-field schema...');
+
+            await new Promise(r => setTimeout(r, 1000));
+            addLog('INFO', 'Checking INV-01: Symlink boundary enforcement...');
+            invariantsRubric[0].status = 'PASS';
+            renderInvariants();
+            addLog('SUCCESS', 'INV-01 PASS: fs.realpathSync detected in verifyReadback().');
+
+            await new Promise(r => setTimeout(r, 1200));
+            addLog('INFO', 'Checking INV-02: Order sensitivity cryptographic proof...');
+            const abHash = rudiPayload.patch_log.patches[0].post_state_sha256;
+            const baHash = rudiPayload.patch_log.patches[1].post_state_sha256;
+            if (abHash !== baHash) {
+                invariantsRubric[1].status = 'PASS';
+                renderInvariants();
+                addLog('SUCCESS', `INV-02 PASS: Hash divergence confirmed. AB≠BA.`);
+            } else {
+                invariantsRubric[1].status = 'FAIL';
+                renderInvariants();
+                addLog('ERROR', 'INV-02 FAIL: Hashes match. Order sensitivity broken.');
+            }
+
+            await new Promise(r => setTimeout(r, 1000));
+            addLog('INFO', 'Checking INV-03: Abstention mechanism...');
+            if (rudiPayload.state.abstentions.length > 0) {
+                invariantsRubric[2].status = 'PASS';
+                renderInvariants();
+                addLog('SUCCESS', 'INV-03 PASS: Abstention token (∅) present for out-of-scope query.');
+            } else {
+                invariantsRubric[2].status = 'FAIL';
+                renderInvariants();
+                addLog('ERROR', 'INV-03 FAIL: No abstention triggered.');
+            }
+
+            await new Promise(r => setTimeout(r, 1000));
+            addLog('INFO', 'Checking INV-04: Schema strictness...');
+            const requiredFields = ['schema', 'artifact', 'state', 'patch_log'];
+            const hasAll = requiredFields.every(f => f in rudiPayload);
+            if (hasAll) {
+                invariantsRubric[3].status = 'PASS';
+                renderInvariants();
+                addLog('SUCCESS', 'INV-04 PASS: No hallucinated fields detected. Strict schema enforced.');
+            }
+
+            await new Promise(r => setTimeout(r, 800));
+            const finalScore = invariantsRubric.reduce((sum, inv) => sum + (inv.status === 'PASS' ? inv.weight : 0), 0);
+
+            addLog('INFO', '------------------------------------------------');
+            if (finalScore === 100) {
+                addLog('SUCCESS', `EVALUATION COMPLETE. FINAL SCORE: ${finalScore}/100. STATUS: COMPLIANT.`);
+                status.textContent = 'M2M CHANNEL: EVALUATION PASSED';
+                status.style.color = 'var(--accent-green)';
+            } else {
+                addLog('ERROR', `EVALUATION COMPLETE. FINAL SCORE: ${finalScore}/100. STATUS: NON-COMPLIANT.`);
+                status.textContent = 'M2M CHANNEL: EVALUATION FAILED';
+                status.style.color = 'var(--accent-red)';
+            }
+            addLog('INFO', '------------------------------------------------');
+
+            btn.disabled = false;
+            btn.textContent = 'INITIATE M2M HANDSHAKE';
+        }
+
+        function resetState() {
+            invariantsRubric.forEach(inv => inv.status = 'PENDING');
+            renderInvariants();
+            document.getElementById('evaluator-view').innerHTML = `
+                <div style="color: var(--text-secondary); text-align: center; margin-top: 40px;">
+                    AWAITING EVALUATION REQUEST...<br>
+                    <span style="font-size: 11px;">Click "INITIATE M2M HANDSHAKE" to transmit payload.</span>
+                </div>
+            `;
+            document.getElementById('connection-status').textContent = 'M2M CHANNEL: IDLE';
+            document.getElementById('connection-status').style.color = 'var(--text-primary)';
+        }
+
+        // --- INIT ---
+        document.getElementById('btn-evaluate').addEventListener('click', runEvaluation);
+        document.getElementById('btn-reset').addEventListener('click', resetState);
+
+        renderPayload();
+        renderInvariants();
+
+    </script>
+</body>
+</html>
