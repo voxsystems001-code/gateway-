@@ -1280,15 +1280,14 @@
       "catalog_id": "RUDI-DRAWER-CATALOG",
       "drawer_id": "D038",
       "ordinal": 38,
-      "label": null,
+      "label": "Yellow Smiley Face Pin in Wooden Shadow Box",
       "physical": {
         "room_id": "ROOM-01",
         "dimensions_in": {
-          "width": 8,
-          "height": 8,
-          "depth": 8,
-          "precision": "approximate",
-          "basis": "operator_room_description"
+          "width": 6,
+          "height": 6,
+          "depth": 2,
+          "basis": "operator_supplied_json"
         },
         "position": null,
         "position_status": "unknown"
@@ -1300,11 +1299,27 @@
         "physical_inspection_status": "not_inspected"
       },
       "provenance": {
-        "model_basis": "operator_described_room",
-        "dimensions_basis": "operator_room_description",
+        "model_basis": "operator_supplied_drawer_record",
+        "dimensions_basis": "operator_supplied_json",
         "actual_drawer_observed": false,
         "initialized_on": "2026-12-11",
-        "capture_source": "room_model_initialization"
+        "capture_source": "operator_supplied_json"
+      },
+      "label_status": "record_only_unverified",
+      "item_type": "Display Art / Collectible",
+      "attributes": {
+        "frame_material": "Light Oak Wood",
+        "background_material": "Linen / Canvas",
+        "primary_color": "Yellow",
+        "condition": "Excellent"
+      },
+      "data_quality": {
+        "status": "review_required",
+        "flags": [
+          "PHYSICAL_PLACEMENT_UNVERIFIED",
+          "DIMENSION_BASIS_CONFLICT"
+        ],
+        "detail": "Operator supplied item metadata and 6 x 6 x 2 inch dimensions. The prior room-model initialization recorded 8 x 8 x 8 inches as approximate. No physical placement or inspection was performed or observed by the LLM interface; physical_contents_status remains unknown and physical_inspection_status remains not_inspected."
       }
     },
     {
@@ -1926,6 +1941,60 @@
               "PHYSICAL_PLACEMENT_UNVERIFIED"
             ],
             "detail": "Label set by operator-authorized record entry EVT-0001. Physical placement was not performed or observed by the LLM interface. physical_contents_status and physical_inspection_status are unchanged until the operator inspects the drawer."
+          }
+        }
+      },
+      "unchanged_fields": [
+        "contents.physical_contents_status",
+        "contents.physical_inspection_status",
+        "provenance.actual_drawer_observed",
+        "physical.position"
+      ],
+      "physical_action": "not performed or observed by the LLM interface",
+      "prior_records_preserved": true
+    },
+    {
+      "event_id": "EVT-0002",
+      "event_type": "OPERATOR_AUTHORIZED_WRITE",
+      "recorded_on": "2026-12-13",
+      "authorization": {
+        "source": "operator_message",
+        "text": "Supplied catalog record for drawer D038",
+        "scope": "one drawer record: D038; update label, item metadata, dimensions, attributes, and provenance"
+      },
+      "drawer_id": "D038",
+      "room_id": "ROOM-01",
+      "changed_fields": {
+        "label": {
+          "before": null,
+          "after": "Yellow Smiley Face Pin in Wooden Shadow Box"
+        },
+        "item_type": {
+          "before": null,
+          "after": "Display Art / Collectible"
+        },
+        "attributes": {
+          "before": null,
+          "after": {
+            "frame_material": "Light Oak Wood",
+            "background_material": "Linen / Canvas",
+            "primary_color": "Yellow",
+            "condition": "Excellent"
+          }
+        },
+        "physical.dimensions_in": {
+          "before": {
+            "width": 8,
+            "height": 8,
+            "depth": 8,
+            "precision": "approximate",
+            "basis": "operator_room_description"
+          },
+          "after": {
+            "width": 6,
+            "height": 6,
+            "depth": 2,
+            "basis": "operator_supplied_json"
           }
         }
       },
